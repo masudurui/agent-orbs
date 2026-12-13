@@ -196,7 +196,7 @@ const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-
 <title>agent-orbs: status orbs for AI agents</title>
 <meta name="description" content="Eight animated status states for AI agent UIs, in one orbital language. React and vanilla JS. ~9 KB, MIT.">
 <meta property="og:title" content="agent-orbs"><meta property="og:description" content="Status orbs for AI agents. Eight states of motion. Free and MIT.">
-<meta name="theme-color" content="#161618">`;
+<meta name="theme-color" content="#0d0d0e">`;
 const html = `<!DOCTYPE html><html lang="en"><head>${head}<style>${css}</style></head><body><div id="root"></div><script>${js}</script></body></html>`;
 writeFileSync('demo/index.html', html);
 mkdirSync('docs', { recursive: true });
