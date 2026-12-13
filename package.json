@@ -1,7 +1,7 @@
 {
   "name": "agent-orbs",
   "version": "0.1.0",
-  "description": "Animated status indicators for AI agents: 8 canvas loading states (thinking, searching, solving, streaming…) for React and vanilla JS. ~9 KB, zero dependencies.",
+  "description": "Animated status indicators for AI agents: 8 canvas loading states (thinking, searching, solving, streaming\u2026) for React and vanilla JS. ~9 KB, zero dependencies.",
   "keywords": [
     "ai",
     "ai-agent",
@@ -23,7 +23,7 @@
     "animation",
     "orb"
   ],
-  "homepage": "https://github.com/masudurui/agent-orbs#readme",
+  "homepage": "https://orbs.srcget.pro",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/masudurui/agent-orbs.git"

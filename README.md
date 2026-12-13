@@ -9,9 +9,9 @@
 `agent-orbs` shows what your agent is doing (thinking, searching, solving, writing) in place of a generic spinner. Each state has its own motion, and every state is built from the same small set of shapes: a sphere drawn only as circles, orbs on real orbits, and depth shown through brightness. It renders to canvas, weighs about 9 KB gzipped, has no runtime dependencies, and works with or without React.
 
 <p align="center">
-  <a href="https://masudurui.github.io/agent-orbs/"><img src="./.github/demo.gif" alt="agent-orbs: the eight states, working, searching, solving, listening, connecting, weaving, composing and breathing" width="100%"></a>
+  <a href="https://orbs.srcget.pro/"><img src="./.github/demo.gif" alt="agent-orbs: the eight states, working, searching, solving, listening, connecting, weaving, composing and breathing" width="100%"></a>
   <br>
-  <a href="https://masudurui.github.io/agent-orbs/"><b>Live demo →</b></a>
+  <a href="https://orbs.srcget.pro/"><b>Live demo →</b></a>
 </p>
 
 ## Install
