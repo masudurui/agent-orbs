@@ -1,0 +1,28 @@
+# dependencies & build output
+node_modules/
+dist/
+*.tgz
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# logs & caches
+*.log
+.cache/
+coverage/
+
+# large demo recordings (host them elsewhere)
+*.mov
+*.mp4
+*.webm
