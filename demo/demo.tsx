@@ -4,12 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { AgentOrb, AGENT_ORB_STATES, AGENT_ORB_STATE_INFO, type AgentOrbState } from 'agent-orbs';
 
 const REPO_URL = 'https://github.com/masudurui/agent-orbs';
-
-/**
- * Waitlist. Leave empty until you have a form, and the page shows "Watch releases on GitHub".
- * With Buttondown (free): 'https://buttondown.com/api/emails/embed-subscribe/YOUR_USERNAME'
- * Any service that accepts a plain form POST with an `email` field works the same way.
- */
+/** Buttondown embed endpoint. Empty → the newsletter block shows "Watch releases on GitHub" instead. */
 const WAITLIST_ACTION = 'https://buttondown.com/api/emails/embed-subscribe/masudur';
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -34,51 +29,104 @@ function useCopy(): [string | null, (key: string, text: string) => void] {
   };
   return [copied, copy];
 }
+type Copy = { copied: string | null; copy: (k: string, t: string) => void };
 
-function CopyButton({ id, text, copied, copy }: { id: string; text: string; copied: string | null; copy: (k: string, t: string) => void }) {
+function CopyButton({ id, text, copied, copy }: { id: string; text: string } & Copy) {
   const done = copied === id;
+  return <button className={'copy' + (done ? ' done' : '')} onClick={() => copy(id, text)} aria-label={done ? 'Copied' : 'Copy'}>{done ? 'Copied' : 'Copy'}</button>;
+}
+
+function Seg<T extends string | number>({ label, value, options, onChange, raw }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void; raw?: boolean }) {
   return (
-    <button className={'copy' + (done ? ' done' : '')} onClick={() => copy(id, text)} aria-label={done ? 'Copied' : 'Copy'}>
-      {done ? 'Copied' : 'Copy'}
-    </button>
+    <div className="seg" role="group" aria-label={label}>
+      {label && <span className="seg-label">{label}</span>}
+      {options.map(o => <button key={String(o)} aria-pressed={o === value} onClick={() => onChange(o)}>{typeof o === 'string' && !raw ? cap(o) : o}</button>)}
+    </div>
   );
 }
 
-/** Fades a section in once it scrolls into view (skipped for reduced motion). */
-function Reveal({ children, className = '', id }: { children: React.ReactNode; className?: string; id?: string }) {
+/** Fades a block in once it scrolls into view (skipped for reduced motion). */
+function Reveal({ children, className = '', id, as = 'section' }: { children: React.ReactNode; className?: string; id?: string; as?: 'section' | 'div' }) {
   const ref = React.useRef<HTMLElement>(null);
   const [shown, setShown] = React.useState(false);
   React.useEffect(() => {
     const el = ref.current; if (!el) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.15 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.12 });
     io.observe(el); return () => io.disconnect();
   }, []);
-  return <section ref={ref} id={id} className={`block ${className} ${shown ? 'in' : ''}`}>{children}</section>;
+  const Tag = as as any;
+  return <Tag ref={ref} id={id} className={`reveal ${className} ${shown ? 'in' : ''}`}>{children}</Tag>;
 }
 
-/* 1 — Hero is the playground: the real component, at real sizes, on dark or light, with the exact code */
-const SIZES = [24, 48, 160] as const;
-type Size = (typeof SIZES)[number];
-
-function Seg<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void }) {
+/* ---------- 1. Title ---------- */
+function Title({ copied, copy }: Copy) {
   return (
-    <div className="seg" role="group" aria-label={label}>
-      <span className="seg-label">{label}</span>
-      {options.map(o => <button key={String(o)} aria-pressed={o === value} onClick={() => onChange(o)}>{typeof o === 'string' ? cap(o) : o}</button>)}
-    </div>
+    <header className="title" id="top">
+      <div className="title-icon"><AgentOrb state="working" size={36} aria-hidden /></div>
+      <h1>Agent orbs</h1>
+      <p className="lede">Status orbs for AI agents: eight states of motion in one orbital language. Free and MIT.</p>
+      <div className="actions">
+        <div className="install-pill"><code>npm i agent-orbs</code><CopyButton id="hero" text="npm i agent-orbs" copied={copied} copy={copy} /></div>
+        <a className="btn primary" href={REPO_URL}>Star on GitHub</a>
+        <button className="btn" onClick={() => copy('prompt', AGENT_PROMPT)}>{copied === 'prompt' ? 'Prompt copied' : 'Copy prompt'}</button>
+      </div>
+    </header>
   );
 }
 
-function Hero({ state, copied, copy }: { state: AgentOrbState; copied: string | null; copy: (k: string, t: string) => void }) {
+/* ---------- 2. Masonry ----------
+   Two explicit columns (not CSS columns) so the arrangement is fixed and balanced.
+   Three card kinds: a large orb on its own, a big status pill, a small status pill. */
+type Kind = 'orb' | 'pill' | 'mini';
+const COLS: { s: AgentOrbState; kind: Kind; h: number; label?: string }[][] = [
+  [
+    { s: 'working', kind: 'orb', h: 460 },
+    { s: 'connecting', kind: 'mini', h: 210, label: 'Agent connecting…' },
+    { s: 'composing', kind: 'pill', h: 300 },
+    { s: 'weaving', kind: 'orb', h: 400 },
+  ],
+  [
+    { s: 'searching', kind: 'pill', h: 300 },
+    { s: 'solving', kind: 'orb', h: 460 },
+    { s: 'listening', kind: 'mini', h: 210, label: 'Agent listening…' },
+    { s: 'breathing', kind: 'pill', h: 400 },
+  ],
+];
+
+function Card({ s, kind, h, label, onPick, active }: { s: AgentOrbState; kind: Kind; h: number; label?: string; onPick: (s: AgentOrbState) => void; active: boolean }) {
+  return (
+    <Reveal as="div" className="cell">
+      <button className={`card k-${kind}` + (active ? ' on' : '')} style={{ height: h }} onClick={() => onPick(s)} aria-label={`${cap(s)}: try it in the playground`}>
+        {kind === 'orb' && <AgentOrb state={s} size={Math.round(h * 0.62)} aria-hidden />}
+        {kind === 'pill' && <span className="pill big"><AgentOrb state={s} size={36} aria-hidden /><span className="pill-text">{CHIP[s]}</span></span>}
+        {kind === 'mini' && <span className="pill"><AgentOrb state={s} size={22} aria-hidden /><span className="pill-text">{label ?? CHIP[s]}</span></span>}
+        <span className="card-foot"><b>{cap(s)}</b><span>{AGENT_ORB_STATE_INFO[s].metaphor.split('.')[0]}</span></span>
+      </button>
+    </Reveal>
+  );
+}
+
+function Masonry({ state, onPick }: { state: AgentOrbState; onPick: (s: AgentOrbState) => void }) {
+  return (
+    <section className="masonry" aria-label="The eight states">
+      {COLS.map((col, i) => (
+        <div className="col" key={i}>{col.map(c => <Card key={c.s} {...c} onPick={onPick} active={c.s === state} />)}</div>
+      ))}
+    </section>
+  );
+}
+
+/* ---------- 3. Playground: the real component, at real sizes, on dark or light ---------- */
+const SIZES = [24, 48, 160] as const;
+type Size = (typeof SIZES)[number];
+function Playground({ state, setState, copied, copy }: { state: AgentOrbState; setState: (s: AgentOrbState) => void } & Copy) {
   const [size, setSize] = React.useState<Size>(160);
   const [surface, setSurface] = React.useState<'dark' | 'light'>('dark');
   const code = `<AgentOrb state="${state}" size={${size}} />`;
   return (
-    <header className="hero" id="top">
-      <h1>Status orbs for AI agents.</h1>
-      <p className="lede">Eight states of motion, one orbital language. Free and MIT.</p>
-
+    <Reveal id="playground" className="section">
+      <h2>Playground</h2>
       <div className={`stage ${surface}`}>
         <div className="stage-bar">
           <Seg label="Size" value={size} options={SIZES} onChange={setSize} />
@@ -86,76 +134,55 @@ function Hero({ state, copied, copy }: { state: AgentOrbState; copied: string | 
         </div>
         <div className="stage-body" aria-live="polite">
           {size === 24 && (
-            // how it sits in a chat: inline, next to the status text
             <div className="in-chat">
               <p className="msg">Compare the top three vector databases.</p>
               <p className="status"><AgentOrb state={state} size={24} />{CHIP[state]}</p>
             </div>
           )}
-          {size === 48 && (
-            // message header / card
-            <div className="in-header"><AgentOrb state={state} size={48} /><div><b>Research agent</b><span>{CHIP[state]}</span></div></div>
-          )}
-          {size === 160 && (
-            <div className="in-empty"><AgentOrb state={state} size={160} /><span key={state}>{CHIP[state]}</span></div>
-          )}
+          {size === 48 && <div className="in-header"><AgentOrb state={state} size={48} /><div><b>Research agent</b><span>{CHIP[state]}</span></div></div>}
+          {size === 160 && <div className="in-empty"><AgentOrb state={state} size={160} /><span key={state}>{CHIP[state]}</span></div>}
+        </div>
+        <div className="stage-states" role="group" aria-label="State">
+          {AGENT_ORB_STATES.map(s => <button key={s} aria-pressed={s === state} onClick={() => setState(s)}>{cap(s)}</button>)}
         </div>
       </div>
-
       <div className="code-line"><code>{code}</code><CopyButton id="code" text={code} copied={copied} copy={copy} /></div>
-      <div className="actions">
-        <a className="btn primary" href={REPO_URL}>Star on GitHub</a>
-        <button className="btn" onClick={() => copy('prompt', AGENT_PROMPT)}>{copied === 'prompt' ? 'Prompt copied' : 'Copy prompt for your agent'}</button>
-      </div>
-    </header>
-  );
-}
-
-/* 2 — Grid: all eight, equal cards. Clicking one shows it in the hero. */
-function States({ state, onPick }: { state: AgentOrbState; onPick: (s: AgentOrbState) => void }) {
-  return (
-    <Reveal id="states">
-      <h2>Eight states</h2>
-      <p className="sub">Pick one to see it above.</p>
-      <div className="grid">
-        {AGENT_ORB_STATES.map(s => (
-          <button key={s} className={'card' + (s === state ? ' on' : '')} onClick={() => onPick(s)}
-            aria-pressed={s === state} title={AGENT_ORB_STATE_INFO[s].metaphor}>
-            <AgentOrb state={s} size={128} aria-hidden />
-            <span className="pill"><AgentOrb state={s} size={20} aria-hidden />{cap(s)}</span>
-          </button>
-        ))}
-      </div>
     </Reveal>
   );
 }
 
-/* 3 — Install */
+/* ---------- 4. Install ---------- */
 const PMS = { npm: 'npm i agent-orbs', pnpm: 'pnpm add agent-orbs', yarn: 'yarn add agent-orbs' } as const;
-function Install({ copied, copy }: { copied: string | null; copy: (k: string, t: string) => void }) {
+function Install({ copied, copy }: Copy) {
   const [pm, setPm] = React.useState<keyof typeof PMS>('npm');
+  const usage = `import { AgentOrb } from 'agent-orbs';\n\n<AgentOrb state="searching" size={24} />`;
   return (
-    <Reveal id="install">
-      <h2>Install</h2>
-      <div className="codebox">
-        <div className="bar">
-          <div className="seg" role="group" aria-label="Package manager">
-            {(Object.keys(PMS) as (keyof typeof PMS)[]).map(k => <button key={k} aria-pressed={k === pm} onClick={() => setPm(k)}>{k}</button>)}
-          </div>
-          <CopyButton id="pm" text={PMS[pm]} copied={copied} copy={copy} />
+    <Reveal id="install" className="section">
+      <div className="sec-head">
+        <h2>Install</h2>
+        <div className="tabs" role="group" aria-label="Package manager">
+          {(Object.keys(PMS) as (keyof typeof PMS)[]).map(k => <button key={k} aria-pressed={k === pm} onClick={() => setPm(k)}>{k}</button>)}
         </div>
-        <pre><code>{PMS[pm]}{'\n\n'}<span className="dim">import {'{ AgentOrb }'} from 'agent-orbs';</span>{'\n'}<span className="dim">{'<AgentOrb state="searching" size={24} />'}</span></code></pre>
+      </div>
+      <div className="panel">
+        <div className="panel-head"><span>{pm}</span><CopyButton id="pm" text={PMS[pm]} copied={copied} copy={copy} /></div>
+        <pre><code>{PMS[pm]}</code></pre>
+      </div>
+      <div className="panel">
+        <div className="panel-head"><span>Usage</span><CopyButton id="usage" text={usage} copied={copied} copy={copy} /></div>
+        <pre><code>{usage}</code></pre>
       </div>
       <p className="facts">~9 KB · React or vanilla JS · Follows your theme · Respects reduced motion · MIT</p>
     </Reveal>
   );
 }
 
-/* 4 — Get notified */
+/* ---------- 5. Get notified ---------- */
 function Notify() {
   const [done, setDone] = React.useState(false);
   return (
     <Reveal className="notify" id="notify">
+      <AgentOrb state="connecting" size={96} aria-hidden />
       <h2>More agent components are coming.</h2>
       <p>New releases go out to the list first.</p>
       {!WAITLIST_ACTION ? (
@@ -177,24 +204,18 @@ function Notify() {
 
 function App() {
   const [copied, copy] = useCopy();
-  const [state, setState] = React.useState<AgentOrbState>('working');
-  const [auto, setAuto] = React.useState(true);
-  // The hero cycles through the states until someone picks one.
-  React.useEffect(() => {
-    if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => setState(s => AGENT_ORB_STATES[(AGENT_ORB_STATES.indexOf(s) + 1) % AGENT_ORB_STATES.length]), 4200);
-    return () => clearInterval(id);
-  }, [auto]);
-  const pick = (s: AgentOrbState) => { setAuto(false); setState(s); document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' }); };
+  const [state, setState] = React.useState<AgentOrbState>('searching');
+  const pick = (s: AgentOrbState) => { setState(s); document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   return (
     <>
       <nav className="nav">
         <a className="brand" href="#top"><AgentOrb state="breathing" size={20} aria-hidden />agent-orbs</a>
-        <a className="gh" href={REPO_URL}>GitHub</a>
+        <div className="nav-links"><a href="#playground">Playground</a><a href="#install">Install</a><a className="gh" href={REPO_URL}>GitHub</a></div>
       </nav>
       <main>
-        <Hero state={state} copied={copied} copy={copy} />
-        <States state={state} onPick={pick} />
+        <Title copied={copied} copy={copy} />
+        <Masonry state={state} onPick={pick} />
+        <Playground state={state} setState={setState} copied={copied} copy={copy} />
         <Install copied={copied} copy={copy} />
         <Notify />
       </main>

@@ -192,7 +192,7 @@ export const STATES: Record<AgentOrbState, AgentOrbStateInfo> = {
         for (const { f, i, v } of list) {
           // a faint ghost of the whole constellation is always there, so the state never reads as empty;
           // the pen brings each circle to full strength, and "clearing" returns them to the ghost
-          const g = ss(i, i + 1.2, idx) * clear, ghost = s.tiny ? 0.22 : 0.14;
+          const g = ss(i, i + 1.2, idx) * clear, ghost = s.tiny ? 0.45 : 0.14;
           if (s.tier !== 'full' && v[2] < -0.2) continue;
           s.circle3(v, view(f.e1, yaw), view(f.e2, yaw), s.pick(0.3, 0.15) * (0.55 + 0.45 * g), (ghost + (1 - ghost) * g) * s.depthA(v[2]));
         }
