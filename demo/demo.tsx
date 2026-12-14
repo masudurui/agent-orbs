@@ -304,7 +304,7 @@ function Install({ copied, copy }: Copy) {
 function Signup() {
   const [done, setDone] = React.useState(false);
   return (
-    <div className="signup-row">
+    <div className="signup-row" id="notify">
       <div className="signup-copy">
         <p className="signup-title">New components land in your inbox first.</p>
         <p className="signup-fine">One short email per release. Unsubscribe anytime.</p>

@@ -62,6 +62,18 @@ orb.setOptions({ speed: 1.25 });
 orb.destroy();
 ```
 
+## Claude skill
+
+Let Claude add the orbs for you. The repo ships a Claude skill at [`skills/agent-orbs/SKILL.md`](./skills/agent-orbs/SKILL.md): it finds your agent's spinners and "Thinking…" text, maps each activity to the right state, and places each orb at the right size (24 inline, 48 in the header, 160 for empty states).
+
+**Claude Code:** copy the folder into your skills directory, then ask Claude to "add agent-orbs to my chat UI".
+
+```bash
+mkdir -p ~/.claude/skills && cp -r skills/agent-orbs ~/.claude/skills/
+```
+
+**Claude apps:** download [`agent-orbs.skill`](./skills/agent-orbs.skill) and upload it in Claude's skills settings.
+
 ## Props and states
 
 ### States
@@ -122,7 +134,7 @@ A spinner says *wait*. An agent is rarely just waiting: it is searching, then re
 
 New components ship to the list first, with a short note about how each one was designed.
 
-**[Join the waitlist →](#)** <!-- TODO: replace # with YOUR_WAITLIST_URL -->
+**[Join the waitlist →](https://orbs.srcget.pro/#notify)**
 
 No spam, one email per release. Starring the repo also helps.
 

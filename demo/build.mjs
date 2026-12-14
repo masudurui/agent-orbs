@@ -115,7 +115,7 @@ h2 { margin: 0 0 32px; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; let
 .mc-name { font-weight: 500; } .mc-dot { color: var(--faint); } .mc-role { color: var(--muted); }
 .mc-card { display: grid; grid-template-rows: 1fr auto; height: 410px; padding: 12px; border-radius: 28px; background: #131314; box-shadow: 0 0 0 1px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.03); }
 .mc-body { padding: 8px 8px 16px; display: grid; align-content: start; gap: 18px; min-height: 0; }
-.mc[data-size="160"] .mc-body { align-content: stretch; }
+.mc[data-size="160"]:not([data-live]) .mc-body { align-content: stretch; }
 .mc-empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 6px; }
 .mc-empty span, .agent-status span { animation: fadeUp .45s var(--ease); }
 .mc-empty span { color: var(--muted); font-size: 14px; }
